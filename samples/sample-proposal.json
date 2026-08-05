@@ -1,0 +1,119 @@
+{
+  "company_name": "Northwind Traders",
+  "template_id": "enterprise_saas_v1",
+  "fields": {
+    "proposal_date": "2026-02-14",
+    "valid_through": "2026-03-31",
+    "account_lead": "Jane Doe",
+    "account_lead_email": "jane@example.com",
+    "amount": "$48,000 / year",
+    "social_proof": {
+      "logo_wall": {
+        "heading": "Trusted by operations teams that cannot afford to miss a step",
+        "subhead": "A few of the teams running their recurring work on Acme Inc.",
+        "logos": []
+      },
+      "testimonials_heading": "What customers say",
+      "testimonials": [
+        {
+          "quote": "We cut our monthly close from nine days to four. Nothing slips through the cracks anymore.",
+          "name": "Priya Nair",
+          "title": "VP Operations",
+          "company": "Contoso Logistics",
+          "source": "Verified customer"
+        },
+        {
+          "quote": "Onboarding a new branch used to take a month of hand-holding. Now it is a repeatable checklist.",
+          "name": "Marcus Bell",
+          "title": "COO",
+          "company": "Fabrikam Retail",
+          "source": "Verified customer"
+        }
+      ]
+    }
+  },
+  "sections": {
+    "letter": {
+      "heading": "Dear Northwind Traders team,",
+      "paragraphs": [
+        "Thank you for the time your team spent walking us through how work moves across your branches.",
+        "This proposal lays out how Acme Inc can help you run recurring operations with control, accountability, and proof."
+      ]
+    },
+    "executive_summary": "<section><h2>Executive Summary</h2><p>Northwind Traders runs high-volume recurring operations across twelve branches. This proposal outlines a rollout of Acme Inc to standardize those workflows, give managers real-time visibility, and shorten your monthly close.</p></section>",
+    "needs": {
+      "heading": "Understanding your needs",
+      "subhead": "The three themes we heard most often in discovery.",
+      "items": [
+        { "title": "Inconsistent execution", "desc": "The same process runs differently in each branch, so quality and timing vary." },
+        { "title": "No single source of truth", "desc": "Status lives in spreadsheets and inboxes, so nobody can see the whole picture." },
+        { "title": "Slow onboarding", "desc": "New hires and new branches take weeks to get productive." }
+      ]
+    },
+    "solution": {
+      "heading": "The solution",
+      "intro": [
+        "Acme Inc turns your recurring work into structured, assignable workflows with clear ownership and due dates.",
+        "Every run leaves an audit trail, so you always know what happened, when, and by whom."
+      ],
+      "items": [
+        { "title": "Standardized workflows", "desc": "One canonical version of each process, rolled out to every branch." },
+        { "title": "Real-time visibility", "desc": "Managers see status across all branches on one dashboard." }
+      ]
+    },
+    "why": [
+      { "title": "Built for operations", "desc": "Designed for recurring, high-volume work, not one-off projects." },
+      { "title": "Fast to adopt", "desc": "Teams are productive in days, not months." },
+      { "title": "Proof by default", "desc": "Every completed step is logged for compliance and review." }
+    ],
+    "business_case": {
+      "heading": "Business case",
+      "subhead": "Illustrative impact based on your discovery numbers.",
+      "columns": ["Metric", "Today", "With Acme Inc"],
+      "rows": [
+        { "cells": ["Monthly close", "9 days", "4 days"], "highlight": true },
+        { "cells": ["New branch onboarding", "4 weeks", "1 week"] },
+        { "cells": ["Missed steps per month", "~30", "near zero"] }
+      ],
+      "footnote": "Figures are illustrative and based on ranges discussed during discovery."
+    },
+    "rollout_heading": "Transformation journey",
+    "rollout_sub": "From first workflow to enterprise-scale rollout.",
+    "rollout": [
+      { "title": "Week 1: Foundation", "desc": "Import your top three processes and configure roles." },
+      { "title": "Weeks 2 to 4: Pilot", "desc": "Run two branches live and refine the workflows." },
+      { "title": "Weeks 5 to 8: Scale", "desc": "Roll out to all branches with manager dashboards." }
+    ],
+    "investment": {
+      "plan_name": "Enterprise annual plan",
+      "items": [
+        { "label": "Platform", "value": "$48,000 / year" },
+        { "label": "Implementation", "value": "$8,000 one-time" },
+        { "label": "Seats", "value": "Up to 150" }
+      ],
+      "includes": "Includes onboarding, workflow migration, and a dedicated account lead.",
+      "not_included": "Custom integrations beyond the standard connectors are scoped separately."
+    },
+    "security": {
+      "heading": "Security approach",
+      "paragraphs": [
+        "Data is encrypted in transit and at rest. Access is role-based and every action is logged.",
+        "We support SSO and can complete your standard vendor security review."
+      ]
+    },
+    "team": [
+      { "name": "Jane Doe", "role": "Account Lead", "detail": "Your main point of contact through rollout." },
+      { "name": "Sam Rivera", "role": "Implementation Manager", "detail": "Owns workflow migration and training." }
+    ],
+    "about": {
+      "heading": "About Acme Inc",
+      "paragraphs": [
+        "Acme Inc helps operations teams run their recurring work with control, accountability, and proof."
+      ]
+    },
+    "terms": [
+      "This proposal is valid through the date shown above.",
+      "Pricing is in USD and excludes applicable taxes."
+    ]
+  }
+}

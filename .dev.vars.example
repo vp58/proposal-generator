@@ -1,0 +1,14 @@
+# Copy this file to `.dev.vars` for local development (`.dev.vars` is gitignored).
+# In production, set these with `npx wrangler secret put <NAME>` instead of a file.
+# Do NOT commit real values.
+
+# Bearer token used once to bootstrap the first admin API key via
+# POST /api/admin/api-keys. Generate a long random string.
+ADMIN_BOOTSTRAP_TOKEN="replace-with-a-long-random-string"
+
+# n8n (or any webhook receiver) URL that outbox jobs are POSTed to on drain.
+# Optional: leave unset and the drain endpoint returns a clear 503.
+N8N_PROPOSAL_WEBHOOK_URL="https://your-n8n-instance.example.com/webhook/proposals"
+
+# Shared secret used to HMAC-sign outbox payloads so the receiver can verify them.
+N8N_SHARED_SECRET="replace-with-a-long-random-string"

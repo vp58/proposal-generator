@@ -1,0 +1,35 @@
+# Production Cloudflare Worker config (template).
+#
+# Copy the placeholders below to your own account. Deploy with an API token
+# that has Workers + D1 permissions on the account that owns your zone, so the
+# custom domain binds and Cloudflare auto-manages the DNS record and cert:
+#
+#   export CLOUDFLARE_API_TOKEN=<your-cloudflare-api-token>
+#   export CLOUDFLARE_ACCOUNT_ID=<your-cloudflare-account-id>
+#   npx wrangler d1 migrations apply proposal_generator --remote --config wrangler.prod.toml
+#   npx wrangler deploy --config wrangler.prod.toml
+#
+# Set secrets with `wrangler secret put --config wrangler.prod.toml`. Never put
+# ADMIN_BOOTSTRAP_TOKEN, N8N_PROPOSAL_WEBHOOK_URL, or N8N_SHARED_SECRET in this
+# file.
+
+name = "proposal-generator"
+main = "src/index.ts"
+compatibility_date = "2026-05-07"
+account_id = "REPLACE_WITH_YOUR_CLOUDFLARE_ACCOUNT_ID"
+
+[vars]
+APP_BASE_URL = "https://proposals.example.com"
+BRAND_NAME = "Acme Inc"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "proposal_generator"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Production custom domain on your zone (same account as account_id above).
+# A Workers custom domain (not a route) lets Cloudflare manage DNS + edge cert.
+[[routes]]
+pattern = "proposals.example.com"
+custom_domain = true

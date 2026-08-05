@@ -1,0 +1,21 @@
+name = "proposal-generator"
+main = "src/index.ts"
+compatibility_date = "2026-05-07"
+
+# Serve published proposals from your own domain. Replace with your zone, or
+# remove this block to use the default *.workers.dev URL.
+routes = [
+  { pattern = "proposals.example.com/*", zone_name = "example.com" }
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "proposal_generator"
+# Run `npx wrangler d1 create proposal_generator` and paste the returned id here.
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[vars]
+APP_BASE_URL = "https://proposals.example.com"
+# The sending company brand shown across rendered proposals.
+BRAND_NAME = "Acme Inc"
