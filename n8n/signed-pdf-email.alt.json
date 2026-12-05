@@ -1,0 +1,461 @@
+{
+  "name": "Proposal Generator > Proposal Accepted > email signed PDF",
+  "active": true,
+  "nodes": [
+    {
+      "id": "e69e1815-7c83-4d75-832c-5f6c1fc3a980",
+      "name": "Signed proposal event",
+      "webhookId": "0e9e2911-e004-45d7-9502-f0a73286cde5",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proposal-signed-email",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Webhook token"
+        }
+      }
+    },
+    {
+      "id": "a8041618-cc28-4369-a969-9fb48b446bdf",
+      "name": "Plan emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\n// Decision B: signed PDF to the rep and alex@example.com, and a receipt to the signer.\n// Test proposals email @example.com addresses only (hard allowlist) and never the rep.\nconst b = $('Signed proposal event').first().json.body || {};\nif (b.event_type && b.event_type !== 'proposal.accepted') return [{ json: { proceed: false, reason: 'not an acceptance event' } }];\nconst need = ['proposal_id', 'company_name', 'signer_name', 'signer_email', 'accepted_at', 'signed_pdf_url', 'signed_url', 'public_url'];\nconst missing = need.filter(k => !b[k]);\nif (missing.length) throw new Error('Missing fields: ' + missing.join(', '));\nconst BASE = /^https:\\/\\/proposal\\.acme\\.net\\/p\\/[a-z0-9-]+/;\nif (!/^https:\\/\\/proposal\\.acme\\.net\\/p\\/[a-z0-9-]+\\/signed\\.pdf$/.test(b.signed_pdf_url) || !BASE.test(b.signed_url) || !BASE.test(b.public_url)) throw new Error('Unexpected proposal URLs');\nconst PS = /^[^\\s@]+@process\\.st$/i;\nconst isTest = b.is_test === true || /^TEST CLIENT/i.test(String(b.company_name));\nconst key = b.proposal_id + '|' + b.accepted_at;\nconst sd = $getWorkflowStaticData('global'); sd.sent = sd.sent || {};\nconst done = sd.sent[key] || {};\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst repEmailRaw = String(b.account_lead_email || b.owner_email || '').toLowerCase().trim();\nconst repEmail = PS.test(repEmailRaw) ? repEmailRaw : 'alex@example.com';\nconst repName = String(b.account_lead || '').trim() || (repEmail === 'alex@example.com' ? 'Alex Morgan' : repEmail.split('@')[0]);\nconst repFirst = repName.split(/\\s+/)[0];\nconst signer = String(b.signer_email).toLowerCase().trim();\n// Team CC: the signed proposal email goes from alex@example.com to the signer and copies\n// everyone listed in the proposal Team section (@example.com addresses only). Test proposals never reach the\n// real team: each address becomes a alex+<name>@example.com alias so the CC list is visible in Alex's inbox only.\nconst teamList = Array.isArray(b.team) ? b.team.filter(m => m && typeof m === 'object') : [];\nconst teamCcReal = [...new Set(teamList.map(m => String(m.email || '').toLowerCase().trim()).filter(e => PS.test(e)))];\nconst teamMissing = teamList.filter(m => !PS.test(String(m.email || '').trim())).map(m => String(m.name || '').trim()).filter(Boolean);\nconst teamCcAll = isTest ? [...new Set(teamCcReal.map(e => e === 'alex@example.com' ? e : 'alex+' + e.split('@')[0] + '@example.com'))] : teamCcReal;\nlet signerAllowed = true, signerNote = 'Receipt sent to ' + signer + '.';\nif (isTest && !PS.test(signer)) { signerAllowed = false; signerNote = 'Test proposal: ' + signer + ' is outside @example.com, so no receipt was sent.'; }\nconst signerCc = teamCcAll.filter(e => e !== signer);\n// Both emails copy the whole Team: the internal copy goes to the rep, every Team member and alex@example.com.\n// Tests: Alex plus the alex+ aliases only.\nconst internal = isTest ? [...new Set(['alex@example.com', ...teamCcAll])] : [...new Set([repEmail, ...teamCcAll, 'alex@example.com'])];\nif (signerAllowed && signerCc.length) signerNote += ' Copied: ' + signerCc.join(', ') + '.';\nif (teamMissing.length) signerNote += ' No @example.com email for: ' + teamMissing.join(', ') + '.';\nconst when = new Date(b.accepted_at).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'long', timeStyle: 'short' }) + ' ET';\nconst org = b.company_legal_name || b.company_name;\nconst first = String(b.signer_name).trim().split(/\\s+/)[0];\nconst tag = isTest ? '[TEST] ' : '';\nconst subjectClient = String(b.company_name).replace(/^TEST CLIENT\\s+/i, '').trim() || String(b.company_name);\n// Alex (2026-11-10): the client name is always in both email subjects.\nconst row = (k, v) => v ? '<tr><td style=\"padding:6px 14px 6px 0;color:#5b6b7f;white-space:nowrap;vertical-align:top\">' + esc(k) + '</td><td style=\"padding:6px 0;color:#0c1a2b\">' + esc(v) + '</td></tr>' : '';\nconst wrap = inner => '<div style=\"font-family:Inter,Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#0c1a2b;max-width:600px\">' + inner + '</div>';\nconst sig = '<p style=\"margin:20px 0 0\">Thanks,<br>Alex</p><p style=\"margin:16px 0 0;color:#5b6b7f;font-size:13px\">--<br>Alex Morgan<br>CEO | Acme<br><a href=\"https://www.example.com\" style=\"color:#3970A5\">www.example.com</a></p>';\nconst signerHtml = wrap(\n  '<p>Hey ' + esc(first) + ',</p>' +\n  '<p>Thanks so much for accepting the Acme proposal for ' + esc(b.company_name) + '. We\\'re really excited to be working with you and the team.</p>' +\n  '<p>Your signed copy is attached for your records. Here are the details we recorded:</p>' +\n  '<table style=\"border-collapse:collapse;font-size:14px\">' +\n  row('Signed by', [b.signer_name, b.signer_title].filter(Boolean).join(', ')) + row('Organization', org) + row('PO number', b.po_number) +\n  row('Signed at', when) + row('Proposal ID', b.proposal_id) + '</table>' +\n  '<p>You can view the proposal any time here:<br><a href=\"' + esc(b.public_url) + '\" style=\"color:#3970A5\">' + esc(b.public_url) + '</a></p>' +\n  (teamList.length ? '<p>I\\'ve copied your Acme team on this email: ' + esc(teamList.map(m => String(m.name || '').trim()).filter(n => n && n !== 'Alex Morgan').join(', ').replace(/, ([^,]*)$/, ' and $1')) + '.</p>' : '') +\n  '<p>If you have any questions, ' + esc(repName) + ' is your point of contact and you can reach them at <a href=\"mailto:' + esc(repEmail) + '\" style=\"color:#3970A5\">' + esc(repEmail) + '</a>.</p>' + sig);\nconst internalHtml = wrap(\n  '<p>Hey ' + esc(isTest ? 'Alex' : (internal.length > 2 ? 'team' : repFirst)) + ',</p>' +\n  '<p>' + esc(b.company_name) + ' just accepted their Acme proposal. The signed copy is attached.</p>' +\n  '<table style=\"border-collapse:collapse;font-size:14px\">' +\n  row('Signed by', [b.signer_name, b.signer_title].filter(Boolean).join(', ')) + row('Signer email', signer) + row('Organization', org) +\n  row('PO number', b.po_number) + row('Billing contact', b.billing_email) + row('Signed at', when) +\n  row('IP address', b.ip ? b.ip + (b.country ? ' (' + b.country + ')' : '') : '') + row('Proposal ID', b.proposal_id + (b.proposal_version ? ', version ' + b.proposal_version : '')) +\n  row('Fingerprint', b.content_sha256 ? 'SHA-256 ' + b.content_sha256 : '') + row('Receipt', signerNote) + '</table>' +\n  '<p>Signed copy:<br><a href=\"' + esc(b.signed_url) + '\" style=\"color:#3970A5\">' + esc(b.signed_url) + '</a></p>' +\n  '<p>Proposal:<br><a href=\"' + esc(b.public_url) + '\" style=\"color:#3970A5\">' + esc(b.public_url) + '</a></p>' +\n  (b.hubspot_deal_id && !isTest ? '<p>HubSpot deal:<br><a href=\"https://app.hubspot.com/contacts/YOUR_HUBSPOT_PORTAL_ID/record/0-3/' + esc(b.hubspot_deal_id) + '\" style=\"color:#3970A5\">' + esc(b.hubspot_deal_id) + '</a></p>' : '') +\n  '<p>Next: confirm kickoff with ' + esc(first) + '. Billing stays manual.</p>' + sig);\nconst sendInternal = !done.internal;\nconst sendSigner = signerAllowed && !done.signer;\nif (!sendInternal && !sendSigner) return [{ json: { proceed: false, reason: 'already emailed', key, previous: done } }];\nconst fileName = ('Signed - Acme proposal for ' + b.company_name).replace(/[^A-Za-z0-9 ._-]/g, '') + '.pdf';\nreturn [{ json: {\n  proceed: true, key, isTest, sendInternal, sendSigner, signerNote, fileName,\n  signed_pdf_url: b.signed_pdf_url, signed_url: b.signed_url, signer_name: b.signer_name, proposal_id: b.proposal_id, content_sha256: b.content_sha256 || '',\n  internalTo: internal.join(','), internalSubject: tag + 'Signed: ' + subjectClient + ' proposal', internalHtml,\n  signerTo: signer, signerCc: signerCc.join(','), signerSubject: tag + 'Your signed Acme proposal for ' + subjectClient, signerHtml, replyTo: repEmail\n} }];\n"
+      }
+    },
+    {
+      "id": "7b426b10-473a-41f2-96e9-1987d4a9cafd",
+      "name": "Proceed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "Proceed?",
+              "leftValue": "={{ $json.proceed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a0cecb35-0709-4ff1-9f04-ab8d05240884",
+      "name": "Skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        180
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { ok: true, skipped: true, reason: $input.first().json.reason } }];"
+      }
+    },
+    {
+      "id": "efc9385a-b6c4-4ce3-834d-f042a40ccfc8",
+      "name": "Fetch signed PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        660,
+        -80
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.signed_pdf_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Webhook token"
+        }
+      }
+    },
+    {
+      "id": "55672c56-81b2-4f71-9096-03765bc4f728",
+      "name": "PDF QA gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -80
+      ],
+      "parameters": {
+        "jsCode": "\n// QA gate (an earlier product parity): the PDF must be a real PDF, and the signed copy it prints must carry the audit trail.\nconst plan = $('Plan emails').first().json;\nconst item = $input.first();\nif (!item.binary || !item.binary.data) throw new Error('QA: no PDF returned');\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst errs = [];\nif (buf.slice(0, 5).toString() !== '%PDF-') errs.push('not a PDF');\nif (buf.length < 50000) errs.push('PDF too small (' + buf.length + ' bytes)');\nconst page = String(await this.helpers.httpRequest({ method: 'GET', url: plan.signed_url, headers: { 'user-agent': 'ps-signed-email-qa' } }));\nconst esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nif (!page.includes('Signed acceptance')) errs.push('signed copy has no acceptance block');\nif (!page.includes(esc(plan.signer_name))) errs.push('signer name missing');\nif (!page.includes('ESIGN Act')) errs.push('legal notice missing');\nif (!page.includes(plan.proposal_id)) errs.push('proposal ID missing');\nif (plan.content_sha256 && !page.includes(plan.content_sha256)) errs.push('fingerprint missing');\nif (errs.length) throw new Error('QA failed: ' + errs.join('; '));\nconst bin = item.binary.data; bin.fileName = plan.fileName; bin.mimeType = 'application/pdf';\nreturn [{ json: { ...plan, pdfBytes: buf.length }, binary: { data: bin } }];\n"
+      }
+    },
+    {
+      "id": "cde80cc5-07e0-4cac-b6c6-903df6e9dd64",
+      "name": "Internal not sent yet?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "Internal not sent yet?",
+              "leftValue": "={{ $json.sendInternal }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "30152974-3545-4dff-bd7f-008f5759542a",
+      "name": "Email internal copy",
+      "webhookId": "7e77a3df-adcd-4d21-bd1b-5d0e4990de53",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        -160
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.internalTo }}",
+        "subject": "={{ $json.internalSubject }}",
+        "emailType": "html",
+        "message": "={{ $json.internalHtml }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          },
+          "appendAttribution": false,
+          "senderName": "Alex Morgan"
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "e38ec7dc-056d-4315-9230-1b4acaf6a42d",
+      "name": "Mark internal sent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -160
+      ],
+      "parameters": {
+        "jsCode": "\nconst plan = $('Plan emails').first().json;\nconst sd = $getWorkflowStaticData('global'); sd.sent = sd.sent || {};\nconst res = $input.first().json;\nsd.sent[plan.key] = { ...(sd.sent[plan.key] || {}), internal: res.id || 'sent', internalAt: new Date().toISOString() };\nreturn [{ json: { ...plan, internalMessageId: res.id || null }, binary: $('PDF QA gate').first().binary }];\n"
+      }
+    },
+    {
+      "id": "a6300d1a-7a44-4b4f-97d7-5bafddb0100c",
+      "name": "Internal already sent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        40
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json, binary: $input.first().binary }];"
+      }
+    },
+    {
+      "id": "78325988-7273-425e-930f-9b1a3fac7f5c",
+      "name": "Send signer receipt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "Send signer receipt?",
+              "leftValue": "={{ $('Plan emails').first().json.sendSigner }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7d068d68-7a8f-4188-a03d-d24ce833932e",
+      "name": "Email signer receipt",
+      "webhookId": "f4cc2ed9-a011-46c1-9969-44d25af8649d",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1980,
+        -160
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Plan emails').first().json.signerTo }}",
+        "subject": "={{ $('Plan emails').first().json.signerSubject }}",
+        "emailType": "html",
+        "message": "={{ $('Plan emails').first().json.signerHtml }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          },
+          "appendAttribution": false,
+          "senderName": "Alex Morgan",
+          "replyTo": "={{ $('Plan emails').first().json.replyTo }}",
+          "ccList": "={{ $('Plan emails').first().json.signerCc }}"
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "2386e68e-46cc-4e5e-b17a-666ca3f98536",
+      "name": "Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        -80
+      ],
+      "parameters": {
+        "jsCode": "\nconst plan = $('Plan emails').first().json;\nconst sd = $getWorkflowStaticData('global'); sd.sent = sd.sent || {};\nlet signerId = null;\ntry { signerId = $('Email signer receipt').first().json.id || null; } catch (e) { signerId = null; }\nif (signerId) sd.sent[plan.key] = { ...(sd.sent[plan.key] || {}), signer: signerId, signerAt: new Date().toISOString() };\nconst keys = Object.keys(sd.sent); if (keys.length > 500) for (const k of keys.slice(0, keys.length - 500)) delete sd.sent[k];\nlet internalId = null;\ntry { internalId = $('Mark internal sent').first().json.internalMessageId || null; } catch (e) { internalId = null; }\nreturn [{ json: { ok: true, key: plan.key, test: plan.isTest, internalTo: plan.internalTo, internalMessageId: internalId, signerMessageId: signerId, signerNote: plan.signerNote } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Signed proposal event": {
+      "main": [
+        [
+          {
+            "node": "Plan emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan emails": {
+      "main": [
+        [
+          {
+            "node": "Proceed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proceed?": {
+      "main": [
+        [
+          {
+            "node": "Fetch signed PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch signed PDF": {
+      "main": [
+        [
+          {
+            "node": "PDF QA gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF QA gate": {
+      "main": [
+        [
+          {
+            "node": "Internal not sent yet?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Internal not sent yet?": {
+      "main": [
+        [
+          {
+            "node": "Email internal copy",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Internal already sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email internal copy": {
+      "main": [
+        [
+          {
+            "node": "Mark internal sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark internal sent": {
+      "main": [
+        [
+          {
+            "node": "Send signer receipt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Internal already sent": {
+      "main": [
+        [
+          {
+            "node": "Send signer receipt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send signer receipt?": {
+      "main": [
+        [
+          {
+            "node": "Email signer receipt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email signer receipt": {
+      "main": [
+        [
+          {
+            "node": "Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "executionOrder": "v1"
+  }
+}

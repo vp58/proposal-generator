@@ -12,3 +12,9 @@ N8N_PROPOSAL_WEBHOOK_URL="https://your-n8n-instance.example.com/webhook/proposal
 
 # Shared secret used to HMAC-sign outbox payloads so the receiver can verify them.
 N8N_SHARED_SECRET="replace-with-a-long-random-string"
+
+# Signs dashboard session cookies. Generate a long random string.
+DASHBOARD_SESSION_SECRET="replace-with-a-long-random-string"
+
+# Optional: extra dashboard sign-in addresses outside your staff domain (comma separated).
+# DASHBOARD_ALLOWED_EMAILS="contractor@example.org"

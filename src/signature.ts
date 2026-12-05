@@ -1,0 +1,2 @@
+// Signature image for the CEO letter. Replace with your own signature as a PNG or SVG data URI.
+export const CEO_SIGNATURE_DATA_URI = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyODciIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCAyODcgOTYiPjx0ZXh0IHg9IjEwIiB5PSI2NCIgZm9udC1mYW1pbHk9IkJydXNoIFNjcmlwdCBNVCwgU2Vnb2UgU2NyaXB0LCBjdXJzaXZlIiBmb250LXNpemU9IjQ4IiBmaWxsPSIjMUUyQjM2Ij5BbGV4IE1vcmdhbjwvdGV4dD48L3N2Zz4=";

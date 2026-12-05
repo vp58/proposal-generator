@@ -30,7 +30,8 @@
           "source": "Verified customer"
         }
       ]
-    }
+    },
+    "customer_logo_none_reason": "Sample proposal for a fictional company"
   },
   "sections": {
     "letter": {
@@ -45,9 +46,18 @@
       "heading": "Understanding your needs",
       "subhead": "The three themes we heard most often in discovery.",
       "items": [
-        { "title": "Inconsistent execution", "desc": "The same process runs differently in each branch, so quality and timing vary." },
-        { "title": "No single source of truth", "desc": "Status lives in spreadsheets and inboxes, so nobody can see the whole picture." },
-        { "title": "Slow onboarding", "desc": "New hires and new branches take weeks to get productive." }
+        {
+          "title": "Inconsistent execution",
+          "desc": "The same process runs differently in each branch, so quality and timing vary."
+        },
+        {
+          "title": "No single source of truth",
+          "desc": "Status lives in spreadsheets and inboxes, so nobody can see the whole picture."
+        },
+        {
+          "title": "Slow onboarding",
+          "desc": "New hires and new branches take weeks to get productive."
+        }
       ]
     },
     "solution": {
@@ -57,39 +67,95 @@
         "Every run leaves an audit trail, so you always know what happened, when, and by whom."
       ],
       "items": [
-        { "title": "Standardized workflows", "desc": "One canonical version of each process, rolled out to every branch." },
-        { "title": "Real-time visibility", "desc": "Managers see status across all branches on one dashboard." }
+        {
+          "title": "Standardized workflows",
+          "desc": "One canonical version of each process, rolled out to every branch."
+        },
+        {
+          "title": "Real-time visibility",
+          "desc": "Managers see status across all branches on one dashboard."
+        }
       ]
     },
     "why": [
-      { "title": "Built for operations", "desc": "Designed for recurring, high-volume work, not one-off projects." },
-      { "title": "Fast to adopt", "desc": "Teams are productive in days, not months." },
-      { "title": "Proof by default", "desc": "Every completed step is logged for compliance and review." }
+      {
+        "title": "Built for operations",
+        "desc": "Designed for recurring, high-volume work, not one-off projects."
+      },
+      {
+        "title": "Fast to adopt",
+        "desc": "Teams are productive in days, not months."
+      },
+      {
+        "title": "Proof by default",
+        "desc": "Every completed step is logged for compliance and review."
+      }
     ],
     "business_case": {
       "heading": "Business case",
       "subhead": "Illustrative impact based on your discovery numbers.",
-      "columns": ["Metric", "Today", "With Acme Inc"],
+      "columns": [
+        "Metric",
+        "Today",
+        "With Acme Inc"
+      ],
       "rows": [
-        { "cells": ["Monthly close", "9 days", "4 days"], "highlight": true },
-        { "cells": ["New branch onboarding", "4 weeks", "1 week"] },
-        { "cells": ["Missed steps per month", "~30", "near zero"] }
+        {
+          "cells": [
+            "Monthly close",
+            "9 days",
+            "4 days"
+          ],
+          "highlight": true
+        },
+        {
+          "cells": [
+            "New branch onboarding",
+            "4 weeks",
+            "1 week"
+          ]
+        },
+        {
+          "cells": [
+            "Missed steps per month",
+            "~30",
+            "near zero"
+          ]
+        }
       ],
       "footnote": "Figures are illustrative and based on ranges discussed during discovery."
     },
     "rollout_heading": "Transformation journey",
     "rollout_sub": "From first workflow to enterprise-scale rollout.",
     "rollout": [
-      { "title": "Week 1: Foundation", "desc": "Import your top three processes and configure roles." },
-      { "title": "Weeks 2 to 4: Pilot", "desc": "Run two branches live and refine the workflows." },
-      { "title": "Weeks 5 to 8: Scale", "desc": "Roll out to all branches with manager dashboards." }
+      {
+        "title": "Week 1: Foundation",
+        "desc": "Import your top three processes and configure roles."
+      },
+      {
+        "title": "Weeks 2 to 4: Pilot",
+        "desc": "Run two branches live and refine the workflows."
+      },
+      {
+        "title": "Weeks 5 to 8: Scale",
+        "desc": "Roll out to all branches with manager dashboards."
+      }
     ],
     "investment": {
       "plan_name": "Enterprise annual plan",
       "items": [
-        { "label": "Platform", "value": "$48,000 / year" },
-        { "label": "Implementation", "value": "$8,000 one-time" },
-        { "label": "Seats", "value": "Up to 150" }
+        {
+          "label": "Platform",
+          "value": "$48,000 / year"
+        },
+        {
+          "label": "Implementation",
+          "value": "$8,000 one-time"
+        },
+        {
+          "label": "Seats",
+          "value": "150 seats"
+        }
       ],
       "includes": "Includes onboarding, workflow migration, and a dedicated account lead.",
       "not_included": "Custom integrations beyond the standard connectors are scoped separately."
@@ -102,14 +168,32 @@
       ]
     },
     "team": [
-      { "name": "Jane Doe", "role": "Account Lead", "detail": "Your main point of contact through rollout." },
-      { "name": "Sam Rivera", "role": "Implementation Manager", "detail": "Owns workflow migration and training." }
+      {
+        "name": "Jane Doe",
+        "role": "Account Lead",
+        "detail": "Your main point of contact through rollout."
+      },
+      {
+        "name": "Sam Rivera",
+        "role": "Implementation Manager",
+        "detail": "Owns workflow migration and training."
+      }
     ],
     "about": {
       "heading": "About Acme Inc",
       "paragraphs": [
         "Acme Inc helps operations teams run their recurring work with control, accountability, and proof."
-      ]
+      ],
+      "case_studies": [
+        "harborview-health",
+        "northbeam-financial",
+        "ridgeline-manufacturing"
+      ],
+      "case_fit": {
+        "harborview-health": "Shows audit-ready checklists across many sites, like your branches.",
+        "northbeam-financial": "Shows approvals with clear owners, the visibility gap you named.",
+        "ridgeline-manufacturing": "Shows guided steps cutting errors, your inconsistent execution."
+      }
     },
     "terms": [
       "This proposal is valid through the date shown above.",

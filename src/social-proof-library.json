@@ -1,0 +1,380 @@
+{
+ "name": "Sample social proof library",
+ "rule": "Fictional sample data for the demo. Replace every item with your own public case studies. Each stat, quote and summary must come from the linked public page. The agent picks ids and writes one fit line per pick; it never adds figures.",
+ "verified_at": "2026-12-05",
+ "industries": [
+  "healthcare_pharma",
+  "financial_services",
+  "technology",
+  "manufacturing_industrial",
+  "government_public_sector",
+  "education_research",
+  "real_estate",
+  "professional_services",
+  "consumer_retail_hospitality",
+  "media_marketing",
+  "environmental"
+ ],
+ "adjacent_industries": {
+  "healthcare_pharma": [
+   "education_research",
+   "manufacturing_industrial",
+   "government_public_sector",
+   "environmental"
+  ],
+  "manufacturing_industrial": [
+   "healthcare_pharma",
+   "government_public_sector"
+  ],
+  "government_public_sector": [
+   "education_research",
+   "healthcare_pharma"
+  ],
+  "education_research": [
+   "government_public_sector",
+   "healthcare_pharma"
+  ],
+  "financial_services": [
+   "professional_services",
+   "real_estate"
+  ],
+  "technology": [
+   "professional_services",
+   "media_marketing"
+  ],
+  "real_estate": [
+   "financial_services",
+   "professional_services"
+  ],
+  "professional_services": [
+   "financial_services",
+   "technology"
+  ],
+  "consumer_retail_hospitality": [
+   "professional_services",
+   "manufacturing_industrial"
+  ],
+  "media_marketing": [
+   "technology",
+   "professional_services"
+  ],
+  "environmental": [
+   "manufacturing_industrial",
+   "government_public_sector",
+   "education_research"
+  ]
+ },
+ "workflow_type_synonyms": {
+  "supplier_selection": [
+   "procurement",
+   "assessment_decision",
+   "approvals",
+   "supplier_onboarding"
+  ],
+  "supplier_onboarding": [
+   "procurement",
+   "supplier_selection",
+   "compliance_audit"
+  ],
+  "business_case_approval": [
+   "approvals",
+   "assessment_decision",
+   "multi_team_pipeline",
+   "reporting"
+  ],
+  "assessment_decision": [
+   "multi_team_pipeline",
+   "approvals"
+  ],
+  "procurement": [
+   "supplier_selection",
+   "approvals",
+   "compliance_audit"
+  ],
+  "quality_iso": [
+   "sop_documentation",
+   "compliance_audit",
+   "policy_signoff",
+   "quality_checks"
+  ],
+  "compliance_audit": [
+   "regulatory_reporting",
+   "reporting",
+   "quality_iso"
+  ]
+ },
+ "items": [
+  {
+   "id": "harborview-health",
+   "type": "case_study",
+   "public": true,
+   "verified_at": "2026-12-05",
+   "url": "https://www.example.com/customers/harborview-health/",
+   "company": "Harborview Health",
+   "label": "Healthcare",
+   "industry": "healthcare_pharma",
+   "sub_industries": [
+    "healthcare",
+    "clinics"
+   ],
+   "size": "enterprise",
+   "region": "North America",
+   "departments": [
+    "operations",
+    "compliance"
+   ],
+   "workflow_types": [
+    "approvals",
+    "compliance_audit",
+    "sop_documentation"
+   ],
+   "integrations": [],
+   "regulatory": [
+    "healthcare regulation"
+   ],
+   "stat": "40%",
+   "stat_label": "faster patient intake",
+   "summary": "Moved clinic intake and credential checks into one repeatable checklist with an audit trail.",
+   "quote": "Every clinic now runs intake the same way, and audits take hours instead of weeks.",
+   "quote_name": "Dana Whitfield",
+   "quote_title": "VP of Operations",
+   "logo": true
+  },
+  {
+   "id": "northbeam-financial",
+   "type": "case_study",
+   "public": true,
+   "verified_at": "2026-12-05",
+   "url": "https://www.example.com/customers/northbeam-financial/",
+   "company": "Northbeam Financial",
+   "label": "Financial services",
+   "industry": "financial_services",
+   "sub_industries": [
+    "banking",
+    "lending"
+   ],
+   "size": "mid_market",
+   "region": "North America",
+   "departments": [
+    "operations",
+    "risk"
+   ],
+   "workflow_types": [
+    "approvals",
+    "compliance_audit",
+    "reporting"
+   ],
+   "integrations": [],
+   "regulatory": [
+    "SOX"
+   ],
+   "stat": "3x",
+   "stat_label": "faster loan reviews",
+   "summary": "Standardized loan review approvals with clear owners and due dates.",
+   "quote": "We finally see where every review sits and who owns the next step.",
+   "quote_name": "Marcus Bell",
+   "quote_title": "Head of Lending Operations",
+   "logo": true
+  },
+  {
+   "id": "ridgeline-manufacturing",
+   "type": "case_study",
+   "public": true,
+   "verified_at": "2026-12-05",
+   "url": "https://www.example.com/customers/ridgeline-manufacturing/",
+   "company": "Ridgeline Manufacturing",
+   "label": "Manufacturing",
+   "industry": "manufacturing_industrial",
+   "sub_industries": [
+    "industrial equipment"
+   ],
+   "size": "enterprise",
+   "region": "Europe",
+   "departments": [
+    "quality",
+    "operations"
+   ],
+   "workflow_types": [
+    "sop_documentation",
+    "compliance_audit",
+    "supplier_onboarding"
+   ],
+   "integrations": [],
+   "regulatory": [
+    "ISO 9001"
+   ],
+   "stat": "25%",
+   "stat_label": "fewer quality escapes",
+   "summary": "Turned paper quality checks into guided workflows on the shop floor.",
+   "quote": "Our line leads trust the checklist, and quality escapes dropped in the first quarter.",
+   "quote_name": "Elena Kovac",
+   "quote_title": "Director of Quality",
+   "logo": true
+  },
+  {
+   "id": "brightpath-university",
+   "type": "case_study",
+   "public": true,
+   "verified_at": "2026-12-05",
+   "url": "https://www.example.com/customers/brightpath-university/",
+   "company": "Brightpath University",
+   "label": "Education",
+   "industry": "education_research",
+   "sub_industries": [
+    "higher education"
+   ],
+   "size": "enterprise",
+   "region": "North America",
+   "departments": [
+    "administration",
+    "research"
+   ],
+   "workflow_types": [
+    "approvals",
+    "multi_team_pipeline"
+   ],
+   "integrations": [],
+   "regulatory": [],
+   "stat": "60%",
+   "stat_label": "less admin time",
+   "summary": "Brought grant and research approvals into one shared pipeline.",
+   "quote": "Faculty stopped chasing signatures by email.",
+   "quote_name": "Priya Raman",
+   "quote_title": "Associate Provost",
+   "logo": true
+  },
+  {
+   "id": "cedar-county",
+   "type": "case_study",
+   "public": true,
+   "verified_at": "2026-12-05",
+   "url": "https://www.example.com/customers/cedar-county/",
+   "company": "Cedar County Services",
+   "label": "Public sector",
+   "industry": "government_public_sector",
+   "sub_industries": [
+    "local government"
+   ],
+   "size": "mid_market",
+   "region": "North America",
+   "departments": [
+    "procurement",
+    "finance"
+   ],
+   "workflow_types": [
+    "procurement",
+    "supplier_selection",
+    "approvals"
+   ],
+   "integrations": [],
+   "regulatory": [
+    "public procurement rules"
+   ],
+   "stat": "50%",
+   "stat_label": "shorter procurement cycles",
+   "summary": "Ran supplier selection with documented scoring and sign-offs.",
+   "quote": "Every award decision now has a clean record behind it.",
+   "quote_name": "Tom Alvarez",
+   "quote_title": "Procurement Manager",
+   "logo": true
+  },
+  {
+   "id": "lumen-software",
+   "type": "case_study",
+   "public": true,
+   "verified_at": "2026-12-05",
+   "url": "https://www.example.com/customers/lumen-software/",
+   "company": "Lumen Software",
+   "label": "Technology",
+   "industry": "technology",
+   "sub_industries": [
+    "SaaS"
+   ],
+   "size": "smb",
+   "region": "Europe",
+   "departments": [
+    "customer success",
+    "engineering"
+   ],
+   "workflow_types": [
+    "multi_team_pipeline",
+    "sop_documentation"
+   ],
+   "integrations": [],
+   "regulatory": [],
+   "stat": "2x",
+   "stat_label": "faster customer onboarding",
+   "summary": "Rebuilt customer onboarding as a shared workflow across sales, success and engineering.",
+   "quote": "New customers go live in half the time.",
+   "quote_name": "Sofia Lindqvist",
+   "quote_title": "Head of Customer Success",
+   "logo": true
+  },
+  {
+   "id": "keystone-realty",
+   "type": "case_study",
+   "public": true,
+   "verified_at": "2026-12-05",
+   "url": "https://www.example.com/customers/keystone-realty/",
+   "company": "Keystone Realty Group",
+   "label": "Real estate",
+   "industry": "real_estate",
+   "sub_industries": [
+    "property management"
+   ],
+   "size": "smb",
+   "region": "North America",
+   "departments": [
+    "operations"
+   ],
+   "workflow_types": [
+    "approvals",
+    "reporting"
+   ],
+   "integrations": [],
+   "regulatory": [],
+   "stat": "35%",
+   "stat_label": "faster lease approvals",
+   "summary": "Put lease approvals and move-in checklists on one repeatable process.",
+   "quote": "Our property managers spend their time with tenants, not paperwork.",
+   "quote_name": "Grace Okafor",
+   "quote_title": "COO",
+   "logo": true
+  },
+  {
+   "id": "meridian-advisory",
+   "type": "case_study",
+   "public": true,
+   "verified_at": "2026-12-05",
+   "url": "https://www.example.com/customers/meridian-advisory/",
+   "company": "Meridian Advisory",
+   "label": "Professional services",
+   "industry": "professional_services",
+   "sub_industries": [
+    "consulting"
+   ],
+   "size": "mid_market",
+   "region": "Asia Pacific",
+   "departments": [
+    "delivery",
+    "finance"
+   ],
+   "workflow_types": [
+    "business_case_approval",
+    "assessment_decision",
+    "reporting"
+   ],
+   "integrations": [],
+   "regulatory": [],
+   "stat": "45%",
+   "stat_label": "faster engagement setup",
+   "summary": "Standardized engagement kickoff, approvals and client reporting.",
+   "quote": "Every engagement starts the same way, and nothing slips between teams.",
+   "quote_name": "Hiro Tanaka",
+   "quote_title": "Managing Partner",
+   "logo": true
+  }
+ ],
+ "logo_rule": "Every proposal shows exactly 3 case studies and every one shows the company's official logo. Logos are preloaded in case-logos.ts for every item with logo: true. Items with logo: false are listed in LOGO_GAPS with the reason.",
+ "quotes_verified_at": "2026-12-05"
+}

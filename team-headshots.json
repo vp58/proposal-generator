@@ -1,0 +1,13 @@
+{
+  "description": "Approved team headshots for the proposal Team section. In proposal_create, set sections.team[].name to the exact full name below and leave photo empty; the page adds the headshot. Anyone else gets initials.",
+  "updated": "2026-12-05",
+  "team_rule": "Every proposal Team lists, in order: the rep who owns the deal, the customer's Onboarding Specialist, then the executive sponsor (Alex Morgan, Cofounder and CEO).",
+  "onboarding_specialists": [
+    "Avery Chen",
+    "Drew Kim",
+    "Jamie Ortiz",
+    "Robin Hayes"
+  ],
+  "default_onboarding_specialist": "Avery Chen",
+  "people": []
+}

@@ -1,0 +1,29 @@
+name: Docs check
+
+# Fails a pull request or push when code changes without a docs change, when docs/REFERENCE.md is stale,
+# or when docs/SYSTEM.md is missing a route, MCP tool, event, D1 table, env name or n8n workflow.
+# AGENTS.md: "Documentation stays current".
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Code changes carry a docs change
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/docs-reference.mjs --require-docs-change "origin/${{ github.base_ref }}"
+          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            node scripts/docs-reference.mjs --require-docs-change "${{ github.event.before }}"
+          fi
+      - name: Generated reference is current and SYSTEM.md names everything
+        run: node scripts/docs-reference.mjs --check

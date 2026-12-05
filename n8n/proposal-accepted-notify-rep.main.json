@@ -1,0 +1,617 @@
+{
+  "name": "Proposal Generator > Proposal Accepted > notify rep",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Proposal event",
+      "webhookId": "95a689e2-c242-4282-a0d8-349f81e74667",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proposal-generator-events",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Webhook token"
+        }
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Accepted only",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.body.event_type }}",
+              "rightValue": "proposal.accepted",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.body.schema }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Ignore other events",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        160
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "ignored",
+              "value": "={{ $json.body.event_type }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a4",
+      "name": "Find rep in Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        -80
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://slack.com/api/users.lookupByEmail",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $('Proposal event').item.json.body.is_test ? 'alex@example.com' : ($('Proposal event').item.json.body.account_lead_email || $('Proposal event').item.json.body.owner_email || 'alex@example.com') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack bot"
+        }
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Build message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -80
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Proposal event').first().json.body;\nconst lookup = $input.first().json || {};\nconst channel = (lookup.ok && lookup.user && lookup.user.id) ? lookup.user.id : 'U0123456789';\nconst when = new Date(b.accepted_at).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) + ' ET';\nconst who = [b.signer_name, b.signer_title].filter(Boolean).join(', ');\nconst lines = [\n  (b.is_test ? '[TEST] ' : '') + '*' + b.company_name + ' accepted the proposal.*',\n  'Signed by ' + who + ' (' + b.signer_email + ') on ' + when + '.',\n  b.total ? 'Total: ' + b.total : null,\n  '<' + b.signed_url + '|Signed copy> · <' + b.public_url + '|Proposal>',\n  b.hubspot_deal_id ? 'HubSpot deal: <https://app.hubspot.com/contacts/YOUR_HUBSPOT_PORTAL_ID/record/0-3/' + b.hubspot_deal_id + '|' + b.hubspot_deal_id + '>' : null,\n  'Next: confirm kickoff with the customer. Billing stays manual.'\n].filter(Boolean);\nreturn [{ json: { channel, text: lines.join('\\n') } }];"
+      }
+    },
+    {
+      "id": "a6",
+      "name": "DM the rep",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: $json.channel, text: $json.text, unfurl_links: false, unfurl_media: false }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack bot"
+        }
+      }
+    },
+    {
+      "id": "a7",
+      "name": "Check Slack result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -80
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nif (!r.ok) throw new Error('Slack post failed: ' + (r.error || 'unknown'));\nreturn [{ json: { notified: true, channel: r.channel, ts: r.ts } }];"
+      }
+    },
+    {
+      "id": "089853b1-1dfa-4fda-abc7-c92f0d2f54d9",
+      "name": "Forward to signed PDF email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        -80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://your-second-instance.app.n8n.cloud/webhook/proposal-signed-email",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Proposal event').item.json.body) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Webhook token"
+        }
+      }
+    },
+    {
+      "id": "e6040adb-00f0-4c93-8e92-0cfd4f0e1e85",
+      "name": "Celebration: find rep",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://slack.com/api/users.lookupByEmail",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $('Proposal event').item.json.body.account_lead_email || $('Proposal event').item.json.body.owner_email || 'alex@example.com' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack bot"
+        }
+      }
+    },
+    {
+      "id": "abe906b8-6994-42a0-afca-aca25ea83d6c",
+      "name": "Celebration: find specialist",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://slack.com/api/users.lookupByEmail",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $('Proposal event').item.json.body.onboarding_specialist_email || 'alex@example.com' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack bot"
+        }
+      }
+    },
+    {
+      "id": "780edc2b-14e0-4888-80a4-b75e3bef4b6e",
+      "name": "Build celebration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        320
+      ],
+      "parameters": {
+        "jsCode": "// #sales-proposals celebration. Real acceptances post to #sales-proposals. Test proposals go to the test DM only.\nconst b = $('Proposal event').first().json.body;\nconst rep = $('Celebration: find rep').first().json || {};\nconst cs = $('Celebration: find specialist').first().json || {};\nconst test = b.is_test === true;\nconst SALES_PROPOSALS = 'G0123456789';\nconst TEST_DM = 'U0123456789';\nconst key = b.proposal_id + '|' + b.accepted_at;\nconst sd = $getWorkflowStaticData('global');\nif (!test && sd.celebrated && sd.celebrated[key]) return [];\nconst userOk = (lk, email) => lk && lk.ok && lk.user && lk.user.id && (!email || ((lk.user.profile || {}).email || '').toLowerCase() === String(email).toLowerCase());\n// Tests never @mention anyone: names show in bold instead.\nconst tag = (lk, email, name) => (!test && userOk(lk, email)) ? '<@' + lk.user.id + '>' : (name ? '*' + name + '*' : null);\nconst repEmail = b.account_lead_email || b.owner_email || '';\nconst repName = b.account_lead || (userOk(rep, repEmail) ? rep.user.real_name : '') || repEmail;\nconst csEmail = b.onboarding_specialist_email || '';\nconst when = new Date(b.accepted_at).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) + ' ET';\nconst signer = [b.signer_name, b.signer_title].filter(Boolean).join(', ');\nconst seats = b.seats_total ? b.seats_total + (b.seats_breakdown ? ' (' + b.seats_breakdown + ')' : '') : null;\nconst people = [repName ? '*AE:* ' + tag(rep, repEmail, repName) : null, b.onboarding_specialist ? '*Onboarding:* ' + tag(cs, csEmail, b.onboarding_specialist) : null].filter(Boolean).join('    ');\nconst links = ['<' + b.signed_url + '|Signed proposal>', b.app_url ? '<' + b.app_url + '|View proposal>' : null, b.hubspot_deal_id ? '<https://app.hubspot.com/contacts/YOUR_HUBSPOT_PORTAL_ID/record/0-3/' + b.hubspot_deal_id + '|HubSpot deal>' : null].filter(Boolean).join('  |  ');\nconst head = (test ? '[TEST] ' : '') + ':tada:  Congrats everyone on a newly signed proposal from *' + b.company_name + '*' + (b.total ? ' for ' + b.total : '') + ' !!!';\nconst lines = [\n  head,\n  '',\n  ':confetti_ball: :confetti_ball:',\n  '',\n  '*Signed by:* ' + signer + ' on ' + when,\n  b.plan_name ? '*Plan:* ' + b.plan_name : null,\n  seats ? '*Seats:* ' + seats : null,\n  b.term ? '*Term:* ' + b.term : null,\n  people || null,\n  '',\n  links,\n  test ? '_Test proposal: this preview went to the test DM only, not #sales-proposals._' : null\n].filter((x) => x !== null);\nconst text = lines.join('\\n');\nconst blocks = [{ type: 'section', text: { type: 'mrkdwn', text } }];\nif (b.share_image_url) blocks.push({ type: 'image', image_url: b.share_image_url, alt_text: 'Acme x ' + b.company_name });\nreturn [{ json: { channel: test ? TEST_DM : SALES_PROPOSALS, text, blocks, key, test } }];"
+      }
+    },
+    {
+      "id": "66a7bedc-1ffe-4529-acd4-8e90d0db5529",
+      "name": "Post to #sales-proposals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1320,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: $json.channel, text: $json.text, blocks: $json.blocks, unfurl_links: false, unfurl_media: false }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack bot"
+        }
+      }
+    },
+    {
+      "id": "e469de9d-6b1b-4220-9cc0-ad3bc48a1c26",
+      "name": "Check celebration result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json || {};\nconst m = $('Build celebration').first().json;\nif (r.ok) {\n  if (!m.test) { const sd = $getWorkflowStaticData('global'); sd.celebrated = sd.celebrated || {}; sd.celebrated[m.key] = r.ts; }\n  return [{ json: { celebrated: true, channel: r.channel, ts: r.ts, with_image: true } }];\n}\nreturn [{ json: { celebrated: false, retry_without_image: true, error: typeof r.error === 'string' ? r.error : JSON.stringify(r.error || 'unknown') } }];"
+      }
+    },
+    {
+      "id": "41319190-7ddd-407c-81e9-20e75f368cf3",
+      "name": "Image failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ $json.retry_without_image }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3475e175-40c6-48b4-b91e-555e8d6f64a0",
+      "name": "Post without image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1980,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: $('Build celebration').first().json.channel, text: $('Build celebration').first().json.text, unfurl_links: false, unfurl_media: false }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack bot"
+        }
+      }
+    },
+    {
+      "id": "c07f6081-b944-4359-81cd-5a676dcbe273",
+      "name": "Check retry result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        260
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json || {};\nconst m = $('Build celebration').first().json;\nif (r.ok && !m.test) { const sd = $getWorkflowStaticData('global'); sd.celebrated = sd.celebrated || {}; sd.celebrated[m.key] = r.ts; }\nreturn [{ json: { celebrated: !!r.ok, channel: r.channel, ts: r.ts, with_image: false, error: r.ok ? null : (typeof r.error === 'string' ? r.error : JSON.stringify(r.error || 'unknown')) } }];"
+      }
+    },
+    {
+      "name": "Respond: delivered",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1800,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, emailed_and_dm: true }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "c3c16a9b-d5d2-44be-a44d-dc99ea4c9ab4"
+    },
+    {
+      "name": "Respond: ignored",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, ignored: true }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "131bcccb-bad8-40e9-a006-00fa370a4416"
+    }
+  ],
+  "connections": {
+    "Proposal event": {
+      "main": [
+        [
+          {
+            "node": "Accepted only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accepted only": {
+      "main": [
+        [
+          {
+            "node": "Forward to signed PDF email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Celebration: find rep",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore other events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find rep in Slack": {
+      "main": [
+        [
+          {
+            "node": "Build message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build message": {
+      "main": [
+        [
+          {
+            "node": "DM the rep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DM the rep": {
+      "main": [
+        [
+          {
+            "node": "Check Slack result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Forward to signed PDF email": {
+      "main": [
+        [
+          {
+            "node": "Find rep in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Celebration: find rep": {
+      "main": [
+        [
+          {
+            "node": "Celebration: find specialist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Celebration: find specialist": {
+      "main": [
+        [
+          {
+            "node": "Build celebration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build celebration": {
+      "main": [
+        [
+          {
+            "node": "Post to #sales-proposals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to #sales-proposals": {
+      "main": [
+        [
+          {
+            "node": "Check celebration result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check celebration result": {
+      "main": [
+        [
+          {
+            "node": "Image failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image failed?": {
+      "main": [
+        [
+          {
+            "node": "Post without image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Post without image": {
+      "main": [
+        [
+          {
+            "node": "Check retry result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Slack result": {
+      "main": [
+        [
+          {
+            "node": "Respond: delivered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ignore other events": {
+      "main": [
+        [
+          {
+            "node": "Respond: ignored",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Docs stay current (AGENTS.md "Documentation stays current"). Installed by `npm install` (prepare script).
+# 1. Regenerate docs/REFERENCE.md and stage it when code changed.
+# 2. Refuse a commit that changes code with no docs/ change.
+# 3. Refuse a commit that leaves SYSTEM.md missing a route, tool, event, table, env name or n8n workflow.
+set -e
+if git diff --cached --name-only | grep -Eq '^(src/|n8n/|migrations/|wrangler[^/]*\.toml$|scripts/|package\.json$)'; then
+  node scripts/docs-reference.mjs --write >/dev/null
+  git add docs/REFERENCE.md
+fi
+node scripts/docs-reference.mjs --staged
+node scripts/docs-reference.mjs --check

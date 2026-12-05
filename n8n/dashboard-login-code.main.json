@@ -1,0 +1,227 @@
+{
+  "name": "Proposal Generator > Dashboard > sign-in code DM",
+  "nodes": [
+    {
+      "name": "Login code request",
+      "webhookId": "6f57f377-350b-4740-af3d-7efd86682ef0",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proposal-dashboard-login",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Webhook token"
+        }
+      },
+      "id": "9783d472-0241-468a-a4de-47878a27fb1e"
+    },
+    {
+      "name": "Find person in Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://slack.com/api/users.lookupByEmail",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $('Login code request').item.json.body.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack bot"
+        }
+      },
+      "id": "dafd8990-aa3a-463c-9c4c-91b7a8d609a9"
+    },
+    {
+      "name": "Build code message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Current-employee gate.\n// Active = @example.com address on a full member of the Acme Slack: not deactivated, not a guest, not a bot.\nconst b = $('Login code request').first().json.body || {};\nconst r = $input.first().json || {};\nconst email = String(b.email || '').toLowerCase();\nconst mode = b.mode === 'check' ? 'check' : 'send';\nlet reason = 'active';\nif (!/^[^@\\s]+@process\\.st$/i.test(email)) reason = 'not_process_st';\nelse if (!r.ok && r.error === 'users_not_found') reason = 'no_slack_account';\nelse if (!r.ok || !r.user || !r.user.id) throw new Error('Slack lookup failed for ' + email + ': ' + (r.error || 'unknown'));\nelse if (r.user.deleted) reason = 'deactivated';\nelse if (r.user.is_bot || r.user.is_app_user) reason = 'bot';\nelse if (r.user.is_restricted || r.user.is_ultra_restricted) reason = 'guest';\nelse if (r.user.is_invited_user) reason = 'invite_pending';\nconst active = reason === 'active';\nif (mode === 'check' || !active) return [{ json: { mode, active, sent: false, reason } }];\nif (!/^\\d{6}$/.test(String(b.code || ''))) throw new Error('Bad code');\nconst text = 'Your Acme proposal dashboard sign-in code is *' + b.code + '*. It expires in ' + (b.minutes || 10) + ' minutes.\\n<' + b.url + '|Open the dashboard>. If you did not ask for this code, ignore this message.';\nreturn [{ json: { mode, active, channel: r.user.id, text } }];"
+      },
+      "id": "6c248a56-6261-494a-8737-1eda88610a70"
+    },
+    {
+      "name": "DM the code",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: $json.channel, text: $json.text, unfurl_links: false, unfurl_media: false }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack bot"
+        }
+      },
+      "id": "80ced349-1802-481a-8c64-3acfb3b30693"
+    },
+    {
+      "name": "Check Slack result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nif (!r.ok) throw new Error('Slack post failed: ' + (r.error || 'unknown'));\nreturn [{ json: { active: true, sent: true } }];"
+      },
+      "id": "6fc7f1fb-4ae5-447d-856f-086fbd706a3f"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "dm-needed",
+              "leftValue": "={{ $json.channel ? 'yes' : 'no' }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Send a DM?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        700,
+        0
+      ],
+      "id": "b7e1c1aa-7116-4c2e-9d11-staffgate0001"
+    },
+    {
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nreturn [{ json: { active: j.active, sent: false, reason: j.reason } }];"
+      },
+      "name": "Answer without DM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        200
+      ],
+      "id": "b7e1c1aa-7116-4c2e-9d11-staffgate0002"
+    }
+  ],
+  "connections": {
+    "Login code request": {
+      "main": [
+        [
+          {
+            "node": "Find person in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find person in Slack": {
+      "main": [
+        [
+          {
+            "node": "Build code message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build code message": {
+      "main": [
+        [
+          {
+            "node": "Send a DM?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DM the code": {
+      "main": [
+        [
+          {
+            "node": "Check Slack result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a DM?": {
+      "main": [
+        [
+          {
+            "node": "DM the code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer without DM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveDataSuccessExecution": "none",
+    "executionOrder": "v1"
+  }
+}

@@ -19,10 +19,13 @@ npm run typecheck
 
 ## Guidelines
 
-- Keep the Worker self-contained: no external runtime dependencies beyond
-  Cloudflare Workers + D1.
+- Keep the Worker self-contained: Cloudflare Workers, D1, Workers AI and
+  Browser Rendering, plus the small libraries in `package.json`.
 - Never commit secrets or real customer data. Secrets belong in `.dev.vars`
   (gitignored) or `wrangler secret put`. Use `example.com` / placeholder values
   in code, docs, and fixtures.
-- Run `npm run typecheck` and confirm the sample proposal still renders.
+- Run `npm run typecheck` and `npm run docs:check`, and confirm the sample
+  proposal still renders.
+- Every code change updates `docs/` in the same commit (see `AGENTS.md`). Run
+  `npm run docs:build` to regenerate `docs/REFERENCE.md`.
 - Open a PR with a clear description of the change and why.
