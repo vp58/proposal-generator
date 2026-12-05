@@ -2,6 +2,7 @@
 
 One dated line per change that touched code, newest first. Required when a code change needs no other docs edit (AGENTS.md, "Documentation stays current").
 
+- 2026-12-05: n8n exports: the sign-in gate and signed PDF email check addresses against the example.com placeholder domain, and the gate's refusal reason is `not_company_domain`.
 - 2026-12-05: Proposal drawer order: Customer views now sit above Version history (Details, Customer views, Version history).
 - 2026-12-05: View time and scroll length. The page beacon also records tab open time, idle time, distance scrolled, scroll-backs, page length and screen height (migration 0010). The proposal drawer shows a views summary, each view lists the new numbers, and the heatmap page has a stats strip.
 - 2026-12-05: View heatmaps. The page beacon also records where the mouse rested, clicks and taps, and seconds on screen per 2% band of the page (migration 0009, `heat_json`). Each view's details have Open heatmap, a staff page with Mouse, Clicks and Scroll layers drawn over the proposal version the visitor saw, at their screen width.
